@@ -1,0 +1,75 @@
+run,reference,class,metric,delta_pp
+dropout_0.0,dropout_0.5,all,accuracy_global,0.0
+dropout_0.0,dropout_0.5,all,macro_accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,all,macro_sensitivity,0.0
+dropout_0.0,dropout_0.5,all,macro_specificity,0.0
+dropout_0.0,dropout_0.5,all,macro_precision,0.0
+dropout_0.0,dropout_0.5,Anthracnose,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Anthracnose,sensitivity,0.0
+dropout_0.0,dropout_0.5,Anthracnose,specificity,0.0
+dropout_0.0,dropout_0.5,Anthracnose,precision,0.0
+dropout_0.0,dropout_0.5,Bacterial Canker,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Bacterial Canker,sensitivity,0.0
+dropout_0.0,dropout_0.5,Bacterial Canker,specificity,0.0
+dropout_0.0,dropout_0.5,Bacterial Canker,precision,0.0
+dropout_0.0,dropout_0.5,Cutting Weevil,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Cutting Weevil,sensitivity,0.0
+dropout_0.0,dropout_0.5,Cutting Weevil,specificity,0.0
+dropout_0.0,dropout_0.5,Cutting Weevil,precision,0.0
+dropout_0.0,dropout_0.5,Die Back,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Die Back,sensitivity,0.0
+dropout_0.0,dropout_0.5,Die Back,specificity,0.0
+dropout_0.0,dropout_0.5,Die Back,precision,0.0
+dropout_0.0,dropout_0.5,Gall Midge,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Gall Midge,sensitivity,0.0
+dropout_0.0,dropout_0.5,Gall Midge,specificity,0.0
+dropout_0.0,dropout_0.5,Gall Midge,precision,0.0
+dropout_0.0,dropout_0.5,Healthy,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Healthy,sensitivity,0.0
+dropout_0.0,dropout_0.5,Healthy,specificity,0.0
+dropout_0.0,dropout_0.5,Healthy,precision,0.0
+dropout_0.0,dropout_0.5,Powdery Mildew,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Powdery Mildew,sensitivity,0.0
+dropout_0.0,dropout_0.5,Powdery Mildew,specificity,0.0
+dropout_0.0,dropout_0.5,Powdery Mildew,precision,0.0
+dropout_0.0,dropout_0.5,Sooty Mould,accuracy_ovr,0.0
+dropout_0.0,dropout_0.5,Sooty Mould,sensitivity,0.0
+dropout_0.0,dropout_0.5,Sooty Mould,specificity,0.0
+dropout_0.0,dropout_0.5,Sooty Mould,precision,0.0
+resnet18,dropout_0.5,all,accuracy_global,0.0
+resnet18,dropout_0.5,all,macro_accuracy_ovr,0.0
+resnet18,dropout_0.5,all,macro_sensitivity,0.0
+resnet18,dropout_0.5,all,macro_specificity,0.0
+resnet18,dropout_0.5,all,macro_precision,0.0
+resnet18,dropout_0.5,Anthracnose,accuracy_ovr,0.0
+resnet18,dropout_0.5,Anthracnose,sensitivity,0.0
+resnet18,dropout_0.5,Anthracnose,specificity,0.0
+resnet18,dropout_0.5,Anthracnose,precision,0.0
+resnet18,dropout_0.5,Bacterial Canker,accuracy_ovr,0.0
+resnet18,dropout_0.5,Bacterial Canker,sensitivity,0.0
+resnet18,dropout_0.5,Bacterial Canker,specificity,0.0
+resnet18,dropout_0.5,Bacterial Canker,precision,0.0
+resnet18,dropout_0.5,Cutting Weevil,accuracy_ovr,0.0
+resnet18,dropout_0.5,Cutting Weevil,sensitivity,0.0
+resnet18,dropout_0.5,Cutting Weevil,specificity,0.0
+resnet18,dropout_0.5,Cutting Weevil,precision,0.0
+resnet18,dropout_0.5,Die Back,accuracy_ovr,0.0
+resnet18,dropout_0.5,Die Back,sensitivity,0.0
+resnet18,dropout_0.5,Die Back,specificity,0.0
+resnet18,dropout_0.5,Die Back,precision,0.0
+resnet18,dropout_0.5,Gall Midge,accuracy_ovr,0.666666666666671
+resnet18,dropout_0.5,Gall Midge,sensitivity,0.0
+resnet18,dropout_0.5,Gall Midge,specificity,0.7633587786259555
+resnet18,dropout_0.5,Gall Midge,precision,5.000000000000004
+resnet18,dropout_0.5,Healthy,accuracy_ovr,0.0
+resnet18,dropout_0.5,Healthy,sensitivity,0.0
+resnet18,dropout_0.5,Healthy,specificity,0.0
+resnet18,dropout_0.5,Healthy,precision,0.0
+resnet18,dropout_0.5,Powdery Mildew,accuracy_ovr,-0.666666666666671
+resnet18,dropout_0.5,Powdery Mildew,sensitivity,0.0
+resnet18,dropout_0.5,Powdery Mildew,specificity,-0.7633587786259555
+resnet18,dropout_0.5,Powdery Mildew,precision,-5.000000000000004
+resnet18,dropout_0.5,Sooty Mould,accuracy_ovr,0.0
+resnet18,dropout_0.5,Sooty Mould,sensitivity,0.0
+resnet18,dropout_0.5,Sooty Mould,specificity,0.0
+resnet18,dropout_0.5,Sooty Mould,precision,0.0

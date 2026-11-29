@@ -358,3 +358,33 @@ with torch.inference_mode():
 print(paths[0], "predicción:", names[predicted], "etiqueta:", names[labels[0].item()])
 PY
 ```
+
+## Evaluar los tres checkpoints (issue #5)
+
+Desde la raíz y con el entorno virtual activo, usa las carpetas de las corridas
+completas de las issues #3 y #4. El ejemplo supone que los ZIP originales se
+extrajeron en `runs/issue3-archivada` y `runs/issue4-archivada`. Si ya tienes
+las corridas en tu equipo, pasa sus directorios a los argumentos correspondientes.
+Cada raíz debe contener `class_index.json`, `comparison.json` y los subdirectorios
+`dropout_0.5/` y `dropout_0.0/` para MobileNetV2, o `resnet18/` para ResNet-18.
+
+```bash
+python -m pip install -e '.[loaders,evaluation,dev]'
+python scripts/download_dataset.py
+python scripts/evaluate_models.py \
+  --mobilenet-run runs/issue3-archivada \
+  --resnet-run runs/issue4-archivada \
+  --output runs/issue5-evaluacion-pc
+```
+
+Usa una carpeta de salida nueva para cada ejecución. Se recargan los tres
+`best.pt` y se predicen las mismas 150 imágenes en CPU, con el preprocesamiento
+de prueba de la issue #2 y los modelos en modo evaluación. El script verifica
+el manifiesto y relee el CSV para comprobar las etiquetas, el soporte por clase
+y la coincidencia entre la exactitud global y la diagonal de cada matriz.
+
+La carpeta de salida contiene las predicciones, las matrices 8 × 8, las curvas
+de pérdida, las métricas por clase y macro, y las diferencias en puntos
+porcentuales respecto a MobileNetV2 con Dropout 0,5. Los resultados de los
+checkpoints originales y su interpretación están en
+[results/issue5](results/issue5).

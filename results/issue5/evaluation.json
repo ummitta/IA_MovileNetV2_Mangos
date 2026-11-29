@@ -1,0 +1,34 @@
+{
+  "device": "cpu",
+  "manifest_sha256": "5d3901cca4bbc355e59714de8f021ed48e2fa258a5fd7024a22b13d602f8ce6e",
+  "runs": {
+    "dropout_0.0": {
+      "checkpoint_sha256": "c60536f6407e65a1a19e4caf8e44921097d096538f21c7db785bfc961f963b50",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.03058442453543345,
+      "training_seed": 42
+    },
+    "dropout_0.5": {
+      "checkpoint_sha256": "09e0ce2f70bee61f4dc2217635d1cf884de5482500f378cc03abd498a7809852",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.04410542925198873,
+      "training_seed": 42
+    },
+    "resnet18": {
+      "checkpoint_sha256": "a2829809609f5eefe99e631cccec4d4437e7aae81ce0901b32067b3c7bad2d95",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.033998126685619356,
+      "training_seed": 42
+    }
+  },
+  "test_images_per_run": 150,
+  "torch": "2.8.0+cpu",
+  "torchvision": "0.23.0+cpu",
+  "zero_denominator": 0.0
+}

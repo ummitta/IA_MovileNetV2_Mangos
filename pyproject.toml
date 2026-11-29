@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 loaders = ["torch==2.8.0", "torchvision==0.23.0"]
+evaluation = ["matplotlib>=3.8,<4", "numpy>=1.24,<3"]
 dev = [
     "pytest>=8",
     "ruff>=0.6",

@@ -1,0 +1,9 @@
+actual/predicted,Anthracnose,Bacterial Canker,Cutting Weevil,Die Back,Gall Midge,Healthy,Powdery Mildew,Sooty Mould
+Anthracnose,19,0,0,0,0,0,0,0
+Bacterial Canker,0,19,0,0,0,0,0,0
+Cutting Weevil,0,0,18,0,0,0,0,0
+Die Back,0,0,0,18,0,0,0,0
+Gall Midge,0,0,0,0,19,0,0,0
+Healthy,0,0,0,0,0,19,0,0
+Powdery Mildew,0,0,0,0,0,0,19,0
+Sooty Mould,0,0,0,0,0,0,1,18
