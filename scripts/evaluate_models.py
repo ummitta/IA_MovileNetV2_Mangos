@@ -17,8 +17,6 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torchvision  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
-from torch import nn  # noqa: E402
-from torchvision.models import mobilenet_v2, resnet18  # noqa: E402
 
 from mangoleaf.config import (  # noqa: E402
     CLASSES,
@@ -34,6 +32,7 @@ from mangoleaf.manifest import (  # noqa: E402
     read_json,
     write_json,
 )
+from mangoleaf.models import load_checkpoint_model  # noqa: E402
 
 RUN_NAMES = {
     "dropout_0.5": "MobileNetV2 (Dropout 0,5)",
@@ -102,15 +101,7 @@ def read_run(run, folder, manifest_sha):
 
 
 def predict(run, checkpoint, batches, device):
-    if run == "resnet18":
-        model = resnet18(weights=None)
-        model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
-    else:
-        model = mobilenet_v2(
-            weights=None, num_classes=len(CLASSES), dropout=float(run.removeprefix("dropout_"))
-        )
-    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
-    model.to(device).eval()
+    model = load_checkpoint_model(run, checkpoint).to(device).eval()
     with torch.inference_mode():
         for images, labels, paths in batches:
             logits = model(images.to(device))

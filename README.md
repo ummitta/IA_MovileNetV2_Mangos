@@ -381,3 +381,17 @@ aplica el preprocesamiento de prueba de la issue #2 y verifica las 150 prediccio
 contra el manifiesto. La salida incluye curvas de pérdida, predicciones, matrices 8 × 8,
 métricas por clase y macro, y diferencias en puntos porcentuales. La procedencia, los resultados
 y los pasos para comparar una réplica están en [el informe de la issue #5](results/issue5/README.md).
+
+## Medir latencia y parámetros en CPU (issue #6)
+
+Con el entorno virtual activo y el dataset y las corridas completas disponibles en las rutas
+de la evaluación anterior, ejecuta ambos modelos con un solo comando desde la raíz.
+
+```bash
+python scripts/benchmark_models.py --output runs/issue6-replica
+```
+
+El script comprueba los SHA-256 de los checkpoints antes de leer la exactitud de la issue #5.
+Usa CPU, FP32, cuatro hilos y lotes de una imagen. Guarda los 100 tiempos por modelo, su resumen
+y la configuración efectiva en una carpeta de salida nueva. Los resultados obtenidos en el PC
+están en [el informe de la issue #6](results/issue6/README.md).
