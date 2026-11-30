@@ -1,53 +1,38 @@
 # MobileNetV2 para clasificar enfermedades en hojas de mango
 
-**INFO1185 · Inteligencia Artificial · Tema 3: clasificación con recursos limitados**
+**INFO1185 · Inteligencia Artificial · Tema 3 · Clasificación con recursos limitados**
 
-**Integrantes:** Diego Álvarez, Óscar Barra y Máximo Mora.
+**Integrantes.** Diego Álvarez, Óscar Barra y Máximo Mora.
 
-Comparamos **MobileNetV2** y **ResNet-18** para clasificar hojas de mango en ocho categorías, incluida la de hojas sanas. La pregunta es si podemos mantener la exactitud usando menos parámetros y menos tiempo por imagen. También probamos qué cambia al quitar Dropout de MobileNetV2.
+## Objetivo
 
-## Qué hicimos y por qué
+Evaluamos si MobileNetV2 puede alcanzar una exactitud similar a ResNet-18 con menos parámetros y menor latencia de inferencia. También medimos el efecto de entrenar MobileNetV2 con y sin Dropout en su clasificador.
 
-- **Datos.** Seleccionamos 1.000 imágenes de MangoLeafBD v1, 125 por clase. Fijamos 700 para entrenamiento, 150 para validación y 150 para prueba. Las tres corridas usan el mismo [manifiesto](data/manifests/mangoleaf_1000_manifest.csv) y reciben imágenes RGB de 224 × 224.
-- **Modelos.** MobileNetV2 aplica un filtro espacial por canal (*depthwise*) y luego combina los canales con una convolución de 1 × 1. Sus bloques residuales invertidos expanden los canales y los vuelven a reducir con una proyección lineal. Usamos ResNet-18 como referencia para medir cuánto cuestan ambas arquitecturas en el mismo equipo. [Notebook de arquitectura](notebooks/mobilenetv2.ipynb)
-- **Entrenamiento.** Partimos de pesos de ImageNet y adaptamos ambos modelos a ocho clases. Entrenamos primero el clasificador con la base congelada durante 10 épocas y después ajustamos toda la red durante hasta 20. Elegimos los mejores pesos por pérdida de validación y usamos la partición de prueba para la evaluación final.
-- **Dropout.** En entrenamiento, Dropout 0,5 desactiva al azar la mitad de las activaciones de entrada del clasificador, en promedio. Su propósito es reducir la dependencia del clasificador de activaciones específicas. Entrenamos dos variantes de MobileNetV2 con la misma configuración y cambiamos solo esa probabilidad (0,5 o 0). Durante la evaluación, Dropout está desactivado.
+## Metodología
+
+- **Datos.** Seleccionamos 1.000 imágenes de MangoLeafBD v1, con 125 imágenes por clase en ocho categorías, incluida la de hojas sanas. Las tres corridas compartieron las mismas particiones estratificadas de entrenamiento (700), validación (150) y prueba (150), y recibieron imágenes RGB de 224 × 224. [Manifiesto de particiones](data/manifests/mangoleaf_1000_manifest.csv)
+- **Modelos.** MobileNetV2 combina una convolución espacial por canal (*depthwise*) con convoluciones de 1 × 1 que mezclan los canales. Sus bloques residuales invertidos expanden los canales y los reducen mediante una proyección lineal. Usamos ResNet-18 como referencia para comparar la exactitud y el costo de inferencia. [Notebook de arquitectura](notebooks/mobilenetv2.ipynb)
+- **Entrenamiento.** Partimos de pesos preentrenados en ImageNet y adaptamos la salida a ocho clases. Entrenamos la cabeza durante 10 épocas con la base congelada y luego ajustamos toda la red durante hasta 20 épocas. Seleccionamos los pesos por la menor pérdida de validación y reservamos la partición de prueba para la evaluación final.
+- **Dropout.** Durante el entrenamiento, esta técnica de regularización pone a cero activaciones aleatorias del clasificador. Comparamos dos variantes con una probabilidad de 0,5 y 0, manteniendo las demás condiciones de entrenamiento. Dropout se desactiva durante la evaluación.
 
 ## Resultados
 
-Cada corrida acertó **149 de 150 imágenes (99,33 %)**. Al retirar Dropout, la pérdida mínima de validación de MobileNetV2 bajó de **0,043225 a 0,030595**. Las dos variantes produjeron las mismas 150 predicciones en prueba. La comparación corresponde a una semilla y una partición. [Curvas, matrices de confusión y métricas](results/issue5/README.md)
+| Corrida | Pérdida mínima de validación | Exactitud en prueba |
+| --- | ---: | ---: |
+| MobileNetV2 con Dropout 0,5 | 0,043225 | 149/150 (99,33 %) |
+| MobileNetV2 sin Dropout | 0,030595 | 149/150 (99,33 %) |
+| ResNet-18 | 0,034004 | 149/150 (99,33 %) |
 
-| Modelo | Exactitud en prueba | Parámetros totales | Latencia mediana |
-| --- | ---: | ---: | ---: |
-| MobileNetV2 con Dropout 0,5 | 99,33 % | 2.234.120 | 6,261 ms/imagen |
-| ResNet-18 | 99,33 % | 11.180.616 | 12,983 ms/imagen |
+Al retirar Dropout bajó la pérdida de validación. Las dos variantes de MobileNetV2 produjeron las mismas 150 predicciones de prueba. El resultado corresponde a una semilla y una partición. [Curvas, matrices y métricas por clase](results/issue5/README.md)
 
-Medimos en un Intel Core i7-13620H, en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Con la misma exactitud observada, **MobileNetV2 usó un 80 % menos de parámetros y tuvo un 52 % menos de latencia mediana**. Se hicieron 20 pasadas de calentamiento y 100 mediciones por modelo, con las imágenes ya preparadas en memoria. [Configuración y latencias individuales](results/issue6/README.md)
+| Modelo | Parámetros totales | Latencia mediana |
+| --- | ---: | ---: |
+| MobileNetV2 con Dropout 0,5 | 2.234.120 | 6,261 ms/imagen |
+| ResNet-18 | 11.180.616 | 12,983 ms/imagen |
 
-## Guion sugerido para la presentación (15 min)
+En el Intel Core i7-13620H evaluado, MobileNetV2 mantuvo la misma exactitud que ResNet-18 con aproximadamente **80 % menos parámetros y 52 % menos latencia mediana**. Medimos en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Cada modelo recibió las mismas entradas preprocesadas y se midió después de 20 pasadas de calentamiento, con 100 mediciones por modelo. [Protocolo y mediciones individuales](results/issue6/README.md)
 
-| Tiempo | Integrante | Qué mostrar |
-| --- | --- | --- |
-| 4 min | Diego Álvarez | Presentar el problema y explicar las ocho clases y las particiones 700/150/150. |
-| 5 min | Máximo Mora | Explicar MobileNetV2, la función de ResNet-18 como referencia y las dos variantes de Dropout. Mostrar las [curvas de pérdida](results/issue5/loss_curves.svg). |
-| 6 min | Óscar Barra | Mostrar las [matrices de confusión](results/issue5/confusion_matrices.svg) y comentar el único error, una imagen de *Sooty Mould*. Ejecutar la demo y cerrar con la comparación de exactitud, parámetros y latencia. |
-
-### Demo en vivo
-
-Antes de exponer, deja el entorno instalado, las imágenes descargadas y las corridas originales en `runs/issue3-completa-pc` y `runs/issue4-completa-pc`. Prueba el comando una vez en el equipo de la presentación.
-
-Durante la demo, ejecuta desde la raíz del repositorio:
-
-```bash
-source .venv/bin/activate
-demo_dir="runs/demo-$(date +%Y%m%d-%H%M%S)"
-python scripts/benchmark_models.py --output "$demo_dir" &&
-cat "$demo_dir/summary.csv"
-```
-
-El script verifica los pesos y la configuración de la evaluación, mide ambos modelos y guarda la tabla en `summary.csv`. La exactitud viene de la evaluación de las 150 imágenes y la latencia se mide en vivo. Si el equipo de exposición solo tiene el repositorio clonado, muestra la [tabla guardada del benchmark](results/issue6/summary.csv).
-
-## Ejecutar desde cero
+## Reproducir el experimento
 
 Desde la raíz del repositorio, con Python 3.10 o superior:
 
@@ -61,11 +46,11 @@ python scripts/verify_manifest.py data/manifests/mangoleaf_1000_manifest.csv \
 python -m pytest
 ```
 
-El repositorio incluye el manifiesto y los resultados de referencia. La descarga guarda las imágenes en `data/raw/` y los entrenamientos escriben los pesos `best.pt`, los historiales y las configuraciones en `runs/`.
+El manifiesto y los resultados de referencia están versionados. Las imágenes se descargan en `data/raw/` y los entrenamientos generan los pesos `best.pt`, las configuraciones y los historiales en `runs/`.
 
 ### Entrenar los modelos
 
-Ejecuta estas líneas si necesitas pesos nuevos. Usa la misma terminal para los pasos siguientes. El entrenamiento usa CUDA cuando está disponible y CPU en los demás casos.
+Los comandos usan CUDA cuando está disponible y CPU en los demás casos. Ejecuta los pasos en la misma terminal para conservar las variables de ruta. Usa una ruta de salida nueva por ejecución.
 
 ```bash
 replica_dir="runs/replica-$(date +%Y%m%d-%H%M%S)"
@@ -76,9 +61,9 @@ python scripts/train_mobilenet.py --output "$mobilenet_run"
 python scripts/train_mobilenet.py --model resnet18 --output "$resnet_run"
 ```
 
-El primer comando entrena las dos variantes de MobileNetV2. Si ya tienes corridas completas, puedes saltarte el entrenamiento, definir `replica_dir` como arriba y asignar sus rutas a `mobilenet_run` y `resnet_run`.
+El primer comando entrena las dos variantes de MobileNetV2. Si ya dispones de las corridas completas originales, define `replica_dir` como arriba y asigna `runs/issue3-completa-pc` a `mobilenet_run` y `runs/issue4-completa-pc` a `resnet_run`.
 
-## Evaluar los tres checkpoints (issue #5)
+### Evaluar los tres checkpoints (issue #5)
 
 ```bash
 python scripts/evaluate_models.py \
@@ -87,9 +72,9 @@ python scripts/evaluate_models.py \
   --output "$replica_dir/evaluacion" --device cpu --threads 4
 ```
 
-La evaluación genera las curvas de pérdida, las 450 predicciones, las matrices de confusión y las métricas por clase. [Resultados de referencia](results/issue5/README.md)
+El script genera las predicciones de las 150 imágenes por corrida, las curvas de pérdida, las matrices de confusión y las métricas por clase.
 
-## Medir latencia y parámetros en CPU (issue #6)
+### Medir latencia y parámetros en CPU (issue #6)
 
 ```bash
 python scripts/benchmark_models.py \
@@ -99,13 +84,13 @@ python scripts/benchmark_models.py \
   --output "$replica_dir/benchmark"
 ```
 
-`--issue5-results` vincula la latencia con la exactitud de los mismos checkpoints. Usa una carpeta `replica_dir` nueva cada vez que repitas el flujo.
+`--issue5-results` vincula la latencia con la exactitud de los mismos checkpoints. La salida incluye los tiempos individuales, el resumen y la configuración de la medición. Para repetir el benchmark con el registro publicado en el repositorio, usa las corridas originales de la sección de entrenamiento y ejecuta `python scripts/benchmark_models.py --output runs/issue6-replica`.
 
 ## Referencias
 
-- [MangoLeafBD v1](https://doi.org/10.17632/hxsnvwty3r.1).
-- [Estudio de referencia sobre hojas de mango](https://doi.org/10.15446/acag.v74n1.123188).
-- [Artículo de MobileNetV2](https://arxiv.org/abs/1801.04381) y [artículo de ResNet](https://arxiv.org/abs/1512.03385).
+- [MangoLeafBD v1](https://doi.org/10.17632/hxsnvwty3r.1)
+- [Estudio de referencia sobre clasificación de enfermedades en hojas de mango](https://doi.org/10.15446/acag.v74n1.123188)
+- [Artículo de MobileNetV2](https://arxiv.org/abs/1801.04381) y [artículo de ResNet](https://arxiv.org/abs/1512.03385)
 
 <details>
 <summary>Detalles de reproducción de los datos y el entrenamiento</summary>
