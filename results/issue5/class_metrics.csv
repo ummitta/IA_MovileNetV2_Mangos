@@ -1,0 +1,25 @@
+run,class,support,tp,fn,fp,tn,accuracy_ovr,sensitivity,specificity,precision
+dropout_0.5,Anthracnose,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.5,Bacterial Canker,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.5,Cutting Weevil,18,18,0,0,132,1.0,1.0,1.0,1.0
+dropout_0.5,Die Back,18,18,0,0,132,1.0,1.0,1.0,1.0
+dropout_0.5,Gall Midge,19,19,0,1,130,0.9933333333333333,1.0,0.9923664122137404,0.95
+dropout_0.5,Healthy,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.5,Powdery Mildew,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.5,Sooty Mould,19,18,1,0,131,0.9933333333333333,0.9473684210526315,1.0,1.0
+dropout_0.0,Anthracnose,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.0,Bacterial Canker,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.0,Cutting Weevil,18,18,0,0,132,1.0,1.0,1.0,1.0
+dropout_0.0,Die Back,18,18,0,0,132,1.0,1.0,1.0,1.0
+dropout_0.0,Gall Midge,19,19,0,1,130,0.9933333333333333,1.0,0.9923664122137404,0.95
+dropout_0.0,Healthy,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.0,Powdery Mildew,19,19,0,0,131,1.0,1.0,1.0,1.0
+dropout_0.0,Sooty Mould,19,18,1,0,131,0.9933333333333333,0.9473684210526315,1.0,1.0
+resnet18,Anthracnose,19,19,0,0,131,1.0,1.0,1.0,1.0
+resnet18,Bacterial Canker,19,19,0,0,131,1.0,1.0,1.0,1.0
+resnet18,Cutting Weevil,18,18,0,0,132,1.0,1.0,1.0,1.0
+resnet18,Die Back,18,18,0,0,132,1.0,1.0,1.0,1.0
+resnet18,Gall Midge,19,19,0,0,131,1.0,1.0,1.0,1.0
+resnet18,Healthy,19,19,0,0,131,1.0,1.0,1.0,1.0
+resnet18,Powdery Mildew,19,19,0,1,130,0.9933333333333333,1.0,0.9923664122137404,0.95
+resnet18,Sooty Mould,19,18,1,0,131,0.9933333333333333,0.9473684210526315,1.0,1.0

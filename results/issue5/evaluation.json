@@ -1,0 +1,50 @@
+{
+  "device": "cpu",
+  "manifest_sha256": "5d3901cca4bbc355e59714de8f021ed48e2fa258a5fd7024a22b13d602f8ce6e",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "python": "3.13.5",
+  "runs": {
+    "dropout_0.0": {
+      "checkpoint_sha256": "a77783258a8fc167117a784dca93a3b557ca419a89c28081c843f59956496023",
+      "config_sha256": "5e815063b9dbf2ba83b3e540ee3182b8d9e9c78cabd7548d7adb74680d263c30",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "history_sha256": "3d6860a090007b06e10412195a5a1032e0681f0c7b59995181954567d3aaab6e",
+      "run_directory": "runs/issue3-completa-pc/dropout_0.0",
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.030595045884450278,
+      "training_device": "cuda",
+      "training_seed": 42
+    },
+    "dropout_0.5": {
+      "checkpoint_sha256": "a388a97f14f142335992fedd542fe52c228db4c4d944253e2cfeb1e4c219a833",
+      "config_sha256": "6c6d91568b2b6d373cfc4f00f951b77e4c95e259376240caaa4403835a90f169",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "history_sha256": "bd516b668b80540602dbd03eddeb4355cdb6787af6af9541475e44b8888075c9",
+      "run_directory": "runs/issue3-completa-pc/dropout_0.5",
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.043225022554397585,
+      "training_device": "cuda",
+      "training_seed": 42
+    },
+    "resnet18": {
+      "checkpoint_sha256": "221f57c50a958b4819cf1786c9ea8b55aef21e66f5a983cbef3c6f8193338527",
+      "config_sha256": "8bca90b03aec42207f9788594e1bdeb684491599b7957d638f13c34791632151",
+      "epochs_executed": 30,
+      "fine_tuning_global_epoch": 11,
+      "history_sha256": "ccca8e82afcc5db1d7608d86d6f95a6e6a14f57e658fdbc7b7adb25edc768a25",
+      "run_directory": "runs/issue4-completa-pc/resnet18",
+      "selected_global_epoch": 30,
+      "selected_val_loss": 0.0340044911702474,
+      "training_device": "cuda",
+      "training_seed": 42
+    }
+  },
+  "test_images_per_run": 150,
+  "threads": 4,
+  "torch": "2.8.0+cu128",
+  "torchvision": "0.23.0+cu128",
+  "zero_denominator": 0.0
+}
