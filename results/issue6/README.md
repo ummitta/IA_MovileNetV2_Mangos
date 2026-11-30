@@ -9,9 +9,14 @@ La ejecución usó CPU, FP32, cuatro hilos intraoperación y uno interoperación
 | MobileNetV2 con Dropout 0,5 | 149/150 (99,33 %) | 2.234.120 | 2.234.120 | 6,261 | 6,193 | 6,385 |
 | ResNet-18 | 149/150 (99,33 %) | 11.180.616 | 11.180.616 | 12,983 | 12,769 | 13,207 |
 
-Para inferencia en esta CPU, **conviene MobileNetV2 con Dropout 0,5**. Con la misma exactitud
-en las 150 imágenes de prueba, su latencia mediana fue un 52 % menor y su red tuvo un 80 %
-menos de parámetros. La comparación corresponde al lote, la precisión y el equipo medidos.
+MobileNetV2 con Dropout 0,5 tuvo **52 % menos latencia mediana y 80 % menos parámetros**
+en este protocolo. Ambos modelos tuvieron la misma exactitud en las 150 imágenes de la
+[partición evaluada](../issue5/README.md#independencia-entre-entrenamiento-y-prueba).
+La comparación de latencia corresponde al lote, la precisión y el equipo medidos.
+Se midió primero MobileNetV2 y luego ResNet-18 en una sola sesión. Alternar el orden
+en varias sesiones permitiría evaluar la variación entre ejecuciones.
+
+![Parámetros totales y latencia en CPU](../../docs/figures/model_comparison.svg)
 
 ## Protocolo y procedencia
 
