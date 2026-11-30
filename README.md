@@ -1,14 +1,114 @@
-# IA_MovileNetV2_Mangos — clasificación de enfermedades en hojas de mango
+# MobileNetV2 para clasificar enfermedades en hojas de mango
 
-Proyecto grupal de Inteligencia Artificial. El objetivo es comparar **MobileNetV2**
-(con y sin regularización/Dropout) frente a **ResNet-18** usando **exactamente las
-mismas particiones de datos** sobre el dataset [MangoLeafBD v1](https://doi.org/10.17632/hxsnvwty3r.1).
+**INFO1185 · Inteligencia Artificial · Tema 3: clasificación con recursos limitados**
 
-Este repositorio resuelve la **Issue #1**: adquisición reproducible del dataset y
-generación de un manifiesto estratificado de 1.000 imágenes (125 por clase) con
-particiones fijas `train=700`, `val=150`, `test=150`. Los pipelines de entrenamiento,
-evaluación y benchmarking de inferencia (Issues #2–#6) consumirán el manifiesto sin
-recalcular particiones.
+**Integrantes:** Diego Álvarez, Óscar Barra y Máximo Mora.
+
+Comparamos **MobileNetV2** y **ResNet-18** para clasificar hojas de mango en ocho categorías, incluida la de hojas sanas. La pregunta es si podemos mantener la exactitud usando menos parámetros y menos tiempo por imagen. También probamos qué cambia al quitar Dropout de MobileNetV2.
+
+## Qué hicimos y por qué
+
+- **Datos.** Seleccionamos 1.000 imágenes de MangoLeafBD v1, 125 por clase. Fijamos 700 para entrenamiento, 150 para validación y 150 para prueba. Las tres corridas usan el mismo [manifiesto](data/manifests/mangoleaf_1000_manifest.csv) y reciben imágenes RGB de 224 × 224.
+- **Modelos.** MobileNetV2 aplica un filtro espacial por canal (*depthwise*) y luego combina los canales con una convolución de 1 × 1. Sus bloques residuales invertidos expanden los canales y los vuelven a reducir con una proyección lineal. Usamos ResNet-18 como referencia para medir cuánto cuestan ambas arquitecturas en el mismo equipo. [Notebook de arquitectura](notebooks/mobilenetv2.ipynb)
+- **Entrenamiento.** Partimos de pesos de ImageNet y adaptamos ambos modelos a ocho clases. Entrenamos primero el clasificador con la base congelada durante 10 épocas y después ajustamos toda la red durante hasta 20. Elegimos los mejores pesos por pérdida de validación y usamos la partición de prueba para la evaluación final.
+- **Dropout.** En entrenamiento, Dropout 0,5 desactiva al azar la mitad de las activaciones de entrada del clasificador, en promedio. Su propósito es reducir la dependencia del clasificador de activaciones específicas. Entrenamos dos variantes de MobileNetV2 con la misma configuración y cambiamos solo esa probabilidad (0,5 o 0). Durante la evaluación, Dropout está desactivado.
+
+## Resultados
+
+Cada corrida acertó **149 de 150 imágenes (99,33 %)**. Al retirar Dropout, la pérdida mínima de validación de MobileNetV2 bajó de **0,043225 a 0,030595**. Las dos variantes produjeron las mismas 150 predicciones en prueba. La comparación corresponde a una semilla y una partición. [Curvas, matrices de confusión y métricas](results/issue5/README.md)
+
+| Modelo | Exactitud en prueba | Parámetros totales | Latencia mediana |
+| --- | ---: | ---: | ---: |
+| MobileNetV2 con Dropout 0,5 | 99,33 % | 2.234.120 | 6,261 ms/imagen |
+| ResNet-18 | 99,33 % | 11.180.616 | 12,983 ms/imagen |
+
+Medimos en un Intel Core i7-13620H, en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Con la misma exactitud observada, **MobileNetV2 usó un 80 % menos de parámetros y tuvo un 52 % menos de latencia mediana**. Se hicieron 20 pasadas de calentamiento y 100 mediciones por modelo, con las imágenes ya preparadas en memoria. [Configuración y latencias individuales](results/issue6/README.md)
+
+## Guion sugerido para la presentación (15 min)
+
+| Tiempo | Integrante | Qué mostrar |
+| --- | --- | --- |
+| 4 min | Diego Álvarez | Presentar el problema y explicar las ocho clases y las particiones 700/150/150. |
+| 5 min | Máximo Mora | Explicar MobileNetV2, la función de ResNet-18 como referencia y las dos variantes de Dropout. Mostrar las [curvas de pérdida](results/issue5/loss_curves.svg). |
+| 6 min | Óscar Barra | Mostrar las [matrices de confusión](results/issue5/confusion_matrices.svg) y comentar el único error, una imagen de *Sooty Mould*. Ejecutar la demo y cerrar con la comparación de exactitud, parámetros y latencia. |
+
+### Demo en vivo
+
+Antes de exponer, deja el entorno instalado, las imágenes descargadas y las corridas originales en `runs/issue3-completa-pc` y `runs/issue4-completa-pc`. Prueba el comando una vez en el equipo de la presentación.
+
+Durante la demo, ejecuta desde la raíz del repositorio:
+
+```bash
+source .venv/bin/activate
+demo_dir="runs/demo-$(date +%Y%m%d-%H%M%S)"
+python scripts/benchmark_models.py --output "$demo_dir" &&
+cat "$demo_dir/summary.csv"
+```
+
+El script verifica los pesos y la configuración de la evaluación, mide ambos modelos y guarda la tabla en `summary.csv`. La exactitud viene de la evaluación de las 150 imágenes y la latencia se mide en vivo. Si el equipo de exposición solo tiene el repositorio clonado, muestra la [tabla guardada del benchmark](results/issue6/summary.csv).
+
+## Ejecutar desde cero
+
+Desde la raíz del repositorio, con Python 3.10 o superior:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[loaders,evaluation,dev]'
+python scripts/download_dataset.py
+python scripts/verify_manifest.py data/manifests/mangoleaf_1000_manifest.csv \
+  --dataset-dir data/raw/mangoleafbd --rehash --check-images
+python -m pytest
+```
+
+El repositorio incluye el manifiesto y los resultados de referencia. La descarga guarda las imágenes en `data/raw/` y los entrenamientos escriben los pesos `best.pt`, los historiales y las configuraciones en `runs/`.
+
+### Entrenar los modelos
+
+Ejecuta estas líneas si necesitas pesos nuevos. Usa la misma terminal para los pasos siguientes. El entrenamiento usa CUDA cuando está disponible y CPU en los demás casos.
+
+```bash
+replica_dir="runs/replica-$(date +%Y%m%d-%H%M%S)"
+mobilenet_run="$replica_dir/mobilenet"
+resnet_run="$replica_dir/resnet18"
+
+python scripts/train_mobilenet.py --output "$mobilenet_run"
+python scripts/train_mobilenet.py --model resnet18 --output "$resnet_run"
+```
+
+El primer comando entrena las dos variantes de MobileNetV2. Si ya tienes corridas completas, puedes saltarte el entrenamiento, definir `replica_dir` como arriba y asignar sus rutas a `mobilenet_run` y `resnet_run`.
+
+## Evaluar los tres checkpoints (issue #5)
+
+```bash
+python scripts/evaluate_models.py \
+  --mobilenet-run "$mobilenet_run" \
+  --resnet-run "$resnet_run" \
+  --output "$replica_dir/evaluacion" --device cpu --threads 4
+```
+
+La evaluación genera las curvas de pérdida, las 450 predicciones, las matrices de confusión y las métricas por clase. [Resultados de referencia](results/issue5/README.md)
+
+## Medir latencia y parámetros en CPU (issue #6)
+
+```bash
+python scripts/benchmark_models.py \
+  --mobilenet-run "$mobilenet_run" \
+  --resnet-run "$resnet_run" \
+  --issue5-results "$replica_dir/evaluacion" \
+  --output "$replica_dir/benchmark"
+```
+
+`--issue5-results` vincula la latencia con la exactitud de los mismos checkpoints. Usa una carpeta `replica_dir` nueva cada vez que repitas el flujo.
+
+## Referencias
+
+- [MangoLeafBD v1](https://doi.org/10.17632/hxsnvwty3r.1).
+- [Estudio de referencia sobre hojas de mango](https://doi.org/10.15446/acag.v74n1.123188).
+- [Artículo de MobileNetV2](https://arxiv.org/abs/1801.04381) y [artículo de ResNet](https://arxiv.org/abs/1512.03385).
+
+<details>
+<summary>Detalles de reproducción de los datos y el entrenamiento</summary>
 
 ## Dataset
 
@@ -29,19 +129,6 @@ recalcular particiones.
 El subconjunto de trabajo son **1.000 imágenes (125 por clase)**: un 25 % estratificado
 del dataset original. Los archivos descargados viven en `data/raw/` y **nunca** se
 versionan (ver `.gitignore`).
-
-## Requisitos e instalación
-
-Python ≥ 3.10 (probado con 3.13.5). Se recomienda un entorno virtual:
-
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -e ".[dev]"
-```
-
-Dependencias de ejecución: `Pillow`, `requests`, `tqdm`. De desarrollo: `pytest`,
-`ruff`, `black`.
 
 ## 1. Descarga del dataset (reproducible)
 
@@ -188,28 +275,6 @@ antes del preprocesamiento común: volteo horizontal (50 %), rotación y zoom co
 cargadores al inicio de cada corrida con la misma semilla (42 por defecto) y recorre
 los lotes en la misma secuencia. El muestreo y los aumentos tienen generadores propios.
 
-## Estructura del repositorio
-
-```text
-.
-├── data/
-│   ├── manifests/                 # artefactos versionados (CSV, meta, resumen, índice)
-│   └── raw/                       # dataset descargado (IGNORADO por git)
-├── scripts/
-│   ├── _bootstrap.py              # añade src/ al sys.path
-│   ├── download_dataset.py        # descarga + verificación SHA-256
-│   ├── build_manifest.py          # muestreo estratificado determinista
-│   └── verify_manifest.py         # comprobaciones de integridad/fuga/reproducibilidad
-├── src/mangoleaf/
-│   ├── config.py                  # clases, reparto exacto, rutas y semilla
-│   ├── dataset.py                 # escaneo y validación con Pillow
-│   ├── dedup.py                   # SHA-256, stems/timestamps y dHash rotacional
-│   ├── build.py                   # selección por clase y asignación de particiones
-│   ├── manifest.py                # lectura/escritura y resumen del manifiesto
-│   └── verify.py                  # motor de verificación reutilizable
-└── tests/                         # suite pytest (config, dataset, dedup, build, manifest, verify)
-```
-
 ## Duplicados, fuga de datos y límites
 
 Todo se ejecuta **antes** del muestreo:
@@ -250,12 +315,6 @@ Decisiones y límites documentados en `mangoleaf_1000_manifest.meta.json`:
 .venv/bin/ruff check .               # estilo/imports
 .venv/bin/black --check .            # formato
 ```
-
-## Flujo de trabajo
-
-- La rama de trabajo de la Issue #1 es `feat/issue-1-dataset-manifest`.
-- Nunca se hace push directo a `main`.
-- Los artefactos de `data/manifests/` se versionan; `data/raw/`, imágenes y ZIPs no.
 
 ## Issue #3 · MobileNetV2 con y sin Dropout
 
@@ -359,39 +418,4 @@ print(paths[0], "predicción:", names[predicted], "etiqueta:", names[labels[0].i
 PY
 ```
 
-## Evaluar los tres checkpoints (issue #5)
-
-Desde la raíz y con el entorno virtual activo, usa las corridas completas de las issues #3 y
-#4. Cada raíz debe contener `class_index.json` y `comparison.json`. Los subdirectorios
-`dropout_0.5/`, `dropout_0.0/` y `resnet18/` deben contener `best.pt`, `config.json`
-y `history.csv`.
-
-```bash
-python -m pip install -e '.[loaders,evaluation,dev]'
-python scripts/download_dataset.py
-python scripts/verify_manifest.py data/manifests/mangoleaf_1000_manifest.csv --rehash --check-images
-python scripts/evaluate_models.py \
-  --mobilenet-run runs/issue3-completa-pc \
-  --resnet-run runs/issue4-completa-pc \
-  --output runs/issue5-replica --device cpu --threads 4
-```
-
-Usa una carpeta de salida nueva para cada ejecución. El script recarga los tres checkpoints,
-aplica el preprocesamiento de prueba de la issue #2 y verifica las 150 predicciones por modelo
-contra el manifiesto. La salida incluye curvas de pérdida, predicciones, matrices 8 × 8,
-métricas por clase y macro, y diferencias en puntos porcentuales. La procedencia, los resultados
-y los pasos para comparar una réplica están en [el informe de la issue #5](results/issue5/README.md).
-
-## Medir latencia y parámetros en CPU (issue #6)
-
-Con el entorno virtual activo y el dataset y las corridas completas disponibles en las rutas
-de la evaluación anterior, ejecuta ambos modelos con un solo comando desde la raíz.
-
-```bash
-python scripts/benchmark_models.py --output runs/issue6-replica
-```
-
-El script comprueba los SHA-256 de los checkpoints antes de leer la exactitud de la issue #5.
-Usa CPU, FP32, cuatro hilos y lotes de una imagen. Guarda los 100 tiempos por modelo, su resumen
-y la configuración efectiva en una carpeta de salida nueva. Los resultados obtenidos en el PC
-están en [el informe de la issue #6](results/issue6/README.md).
+</details>
