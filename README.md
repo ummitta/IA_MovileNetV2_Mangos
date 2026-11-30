@@ -358,3 +358,26 @@ with torch.inference_mode():
 print(paths[0], "predicción:", names[predicted], "etiqueta:", names[labels[0].item()])
 PY
 ```
+
+## Evaluar los tres checkpoints (issue #5)
+
+Desde la raíz y con el entorno virtual activo, usa las corridas completas de las issues #3 y
+#4. Cada raíz debe contener `class_index.json` y `comparison.json`. Los subdirectorios
+`dropout_0.5/`, `dropout_0.0/` y `resnet18/` deben contener `best.pt`, `config.json`
+y `history.csv`.
+
+```bash
+python -m pip install -e '.[loaders,evaluation,dev]'
+python scripts/download_dataset.py
+python scripts/verify_manifest.py data/manifests/mangoleaf_1000_manifest.csv --rehash --check-images
+python scripts/evaluate_models.py \
+  --mobilenet-run runs/issue3-completa-pc \
+  --resnet-run runs/issue4-completa-pc \
+  --output runs/issue5-replica --device cpu --threads 4
+```
+
+Usa una carpeta de salida nueva para cada ejecución. El script recarga los tres checkpoints,
+aplica el preprocesamiento de prueba de la issue #2 y verifica las 150 predicciones por modelo
+contra el manifiesto. La salida incluye curvas de pérdida, predicciones, matrices 8 × 8,
+métricas por clase y macro, y diferencias en puntos porcentuales. La procedencia, los resultados
+y los pasos para comparar una réplica están en [el informe de la issue #5](results/issue5/README.md).
