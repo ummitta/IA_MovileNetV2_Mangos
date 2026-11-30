@@ -23,7 +23,7 @@ Evaluamos si MobileNetV2 puede alcanzar una exactitud similar a ResNet-18 con me
 | MobileNetV2 sin Dropout | 0,030595 | 149/150 (99,33 %) |
 | ResNet-18 | 0,034004 | 149/150 (99,33 %) |
 
-Al retirar Dropout bajó la pérdida de validación. Las dos variantes de MobileNetV2 produjeron las mismas 150 predicciones de prueba. El resultado corresponde a una semilla y una partición. [Curvas, matrices y métricas por clase](results/issue5/README.md)
+Al retirar Dropout bajó la pérdida de validación. Las dos variantes de MobileNetV2 produjeron las mismas 150 predicciones de prueba. El resultado corresponde a una semilla y una partición. Al revisar las imágenes originales se encontraron fotos de las mismas hojas en entrenamiento y prueba. El 99,33 % describe el desempeño en esta partición. [Curvas, matrices, métricas por clase y revisión de las particiones](results/issue5/README.md)
 
 | Modelo | Parámetros totales | Latencia mediana |
 | --- | ---: | ---: |
@@ -31,6 +31,8 @@ Al retirar Dropout bajó la pérdida de validación. Las dos variantes de Mobile
 | ResNet-18 | 11.180.616 | 12,983 ms/imagen |
 
 En el Intel Core i7-13620H evaluado, MobileNetV2 mantuvo la misma exactitud que ResNet-18 con aproximadamente **80 % menos parámetros y 52 % menos latencia mediana**. Medimos en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Cada modelo recibió las mismas entradas preprocesadas y se midió después de 20 pasadas de calentamiento, con 100 mediciones por modelo. [Protocolo y mediciones individuales](results/issue6/README.md)
+
+[Figuras de la arquitectura y la comparación en CPU](docs/figures/README.md)
 
 ## Reproducir el experimento
 

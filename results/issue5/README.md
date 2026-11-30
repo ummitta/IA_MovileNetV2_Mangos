@@ -37,6 +37,30 @@ El empate de MobileNetV2 corresponde a una semilla y una partición. Sobre 150 i
 un acierto equivale a 0,67 puntos porcentuales de exactitud global. Harían falta más semillas
 para estimar cuánto varía el efecto de retirar Dropout.
 
+## Independencia entre entrenamiento y prueba
+
+Las 1.000 imágenes originales del ZIP de MangoLeafBD coinciden con los SHA-256 del
+manifiesto. Las rutas, los hashes exactos y los grupos de duplicados detectados por el
+manifiesto son disjuntos entre particiones. La agrupación perceptual original exige
+distancia dHash cero después de rotaciones en múltiplos de 90°.
+
+Una revisión posterior encontró **al menos nueve imágenes de prueba** con tomas de la
+misma hoja en entrenamiento. Los tres modelos acertaron esas nueve etiquetas. Por ejemplo,
+las fotografías de *Sooty Mould* `IMG_20211108_123545 (Custom).jpg` (entrenamiento) e
+`IMG_20211108_123548 (Custom).jpg` (prueba) muestran el mismo patrón de manchas y borde
+de hoja, con distinto encuadre. El [registro de la revisión](visual_overlap.csv) recoge
+diez pares con nueve imágenes de prueba únicas.
+
+Se evaluaron candidatos de la misma clase con dHash rotacional a distancia de hasta 10
+bits o marcas de captura separadas por hasta 12 segundos. Se cotejaron rasgos locales
+SIFT, se alinearon las tomas con una transformación afín estimada mediante RANSAC y
+se revisaron visualmente los pares registrados. La correlación del CSV se calcula sobre
+la zona superpuesta tras la alineación. El examen fue parcial y pueden existir más pares.
+
+El 99,33 % es la exactitud observada en el reparto usado. Para medir la generalización
+a hojas independientes, primero hay que agrupar sus tomas antes de dividir los datos y
+luego volver a entrenar y evaluar ambos modelos.
+
 ## Métricas y archivos
 
 Para cada clase, VP es la diagonal de la matriz, FN es el resto de la fila, FP es el resto de

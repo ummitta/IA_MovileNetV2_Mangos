@@ -1,0 +1,11 @@
+train_relative_path,test_relative_path,dhash_distance,aligned_grayscale_correlation,sift_inliers
+Sooty Mould/IMG_20211108_122509 (Custom).jpg,Sooty Mould/IMG_20211108_122512 (Custom).jpg,16,0.9919,109
+Gall Midge/IMG_20211106_164101 (Custom).jpg,Gall Midge/IMG_20211106_164055 (Custom).jpg,15,0.9902,38
+Sooty Mould/IMG_20211108_123545 (Custom).jpg,Sooty Mould/IMG_20211108_123548 (Custom).jpg,3,0.99,201
+Cutting Weevil/20211011_161600 (Custom).jpg,Cutting Weevil/20211011_161559 (Custom).jpg,2,0.9849,35
+Powdery Mildew/IMG_20211107_125147 (Custom).jpg,Powdery Mildew/IMG_20211107_125157 (Custom).jpg,16,0.9836,55
+Powdery Mildew/IMG_20211107_122401 (Custom).jpg,Powdery Mildew/IMG_20211107_122358 (Custom).jpg,8,0.9672,40
+Bacterial Canker/IMG_20211106_142753 (Custom).jpg,Bacterial Canker/IMG_20211106_142803 (Custom).jpg,13,0.966,77
+Sooty Mould/IMG_20211108_123551 (Custom).jpg,Sooty Mould/IMG_20211108_123548 (Custom).jpg,9,0.9652,134
+Powdery Mildew/IMG_20211107_123629 (Custom).jpg,Powdery Mildew/IMG_20211107_123635 (Custom).jpg,14,0.9557,46
+Powdery Mildew/IMG_20211107_124645 (Custom).jpg,Powdery Mildew/IMG_20211107_124650 (Custom).jpg,8,0.92,31
