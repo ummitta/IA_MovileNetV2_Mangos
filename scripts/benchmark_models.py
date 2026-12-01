@@ -1,4 +1,4 @@
-"""Mide MobileNetV2 con Dropout 0,5 y ResNet-18 en CPU con el protocolo de la issue #6."""
+"""Mide MobileNetV2 y ResNet-18 en CPU con el protocolo de la issue #6."""
 
 import argparse
 import csv
@@ -29,7 +29,11 @@ from mangoleaf.loaders import build_loaders  # noqa: E402
 from mangoleaf.manifest import manifest_sha256, read_json, write_json  # noqa: E402
 from mangoleaf.models import load_checkpoint_model  # noqa: E402
 
-MODELS = {"dropout_0.5": "MobileNetV2 (Dropout 0,5)", "resnet18": "ResNet-18"}
+MODELS = {
+    "dropout_0.5": "MobileNetV2 (Dropout 0,5)",
+    "dropout_0.0": "MobileNetV2 sin Dropout",
+    "resnet18": "ResNet-18",
+}
 WARMUP = 20
 REPETITIONS = 100
 THREADS = 4
@@ -109,11 +113,11 @@ def load_models(folders, evaluation, manifest_fingerprint):
     return models, metadata
 
 
-def load_accuracies(path):
+def load_accuracies(path, runs):
     with path.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     accuracies = {}
-    for run in MODELS:
+    for run in runs:
         values = [float(row["accuracy_global"]) for row in rows if row["run"] == run]
         if len(values) != 1 or not 0 <= values[0] <= 1:
             raise ValueError(f"{path}: se esperaba una exactitud global válida para {run}")
@@ -161,13 +165,13 @@ def save_csv(path, columns, rows):
         writer.writerows(rows)
 
 
-def summarize_samples(path, inputs):
+def summarize_samples(path, inputs, runs):
     with path.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    if len(rows) != len(MODELS) * REPETITIONS:
+    if len(rows) != len(runs) * REPETITIONS:
         raise ValueError(f"{path}: el total de mediciones es incorrecto")
     expected = [(str(index), image_id) for index, (image_id, _) in enumerate(inputs, start=1)]
-    for run in MODELS:
+    for run in runs:
         samples = [row for row in rows if row["run"] == run]
         if [(row["sample"], row["image_id"]) for row in samples] != expected:
             raise ValueError(f"{path}: secuencia de mediciones incorrecta para {run}")
@@ -193,8 +197,11 @@ def benchmark(args):
         "dropout_0.5": args.mobilenet_run / "dropout_0.5",
         "resnet18": args.resnet_run / "resnet18",
     }
+    if args.only_without_dropout:
+        folders = {"dropout_0.0": args.mobilenet_run / "dropout_0.0"}
+    runs = list(folders)
     models, model_metadata = load_models(folders, evaluation, manifest_fingerprint)
-    accuracies = load_accuracies(accuracy_path)
+    accuracies = load_accuracies(accuracy_path, runs)
     warmup, inputs = prepare_inputs(args.dataset_dir, args.manifest)
     system = hardware()
     samples = {run: measure(model, warmup, inputs) for run, model in models.items()}
@@ -227,7 +234,7 @@ def benchmark(args):
             "warmup_passes_per_model": WARMUP,
             "timed_passes_per_model": REPETITIONS,
             "percentile_method": "statistics.quantiles(n=4, method='inclusive')",
-            "model_order": list(MODELS),
+            "model_order": runs,
         },
         "inputs": {
             "dataset_directory": args.dataset_dir.as_posix(),
@@ -278,7 +285,7 @@ def benchmark(args):
                     p25,
                     p75,
                 )
-                for run, med, p25, p75 in summarize_samples(raw, inputs)
+                for run, med, p25, p75 in summarize_samples(raw, inputs, runs)
             ),
         )
         write_json(config, output / "benchmark.json")
@@ -292,6 +299,11 @@ def main():
     parser.add_argument("--issue5-results", type=Path, default=Path("results/issue5"))
     parser.add_argument("--dataset-dir", type=Path, default=DEFAULT_RAW_DIR)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST_PATH)
+    parser.add_argument(
+        "--only-without-dropout",
+        action="store_true",
+        help="Mide solo la variante de MobileNetV2 entrenada sin Dropout.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():

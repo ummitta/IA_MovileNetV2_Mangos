@@ -28,9 +28,12 @@ Al retirar Dropout bajó la pérdida de validación. Las dos variantes de Mobile
 | Modelo | Parámetros totales | Latencia mediana |
 | --- | ---: | ---: |
 | MobileNetV2 con Dropout 0,5 | 2.234.120 | 6,261 ms/imagen |
+| MobileNetV2 sin Dropout | 2.234.120 | 6,716 ms/imagen |
 | ResNet-18 | 11.180.616 | 12,983 ms/imagen |
 
-En el Intel Core i7-13620H evaluado, MobileNetV2 mantuvo la misma exactitud que ResNet-18 con aproximadamente **80 % menos parámetros y 52 % menos latencia mediana**. Medimos en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Cada modelo recibió las mismas entradas preprocesadas y se midió después de 20 pasadas de calentamiento, con 100 mediciones por modelo. [Protocolo y mediciones individuales](results/issue6/README.md)
+En el Intel Core i7-13620H evaluado, MobileNetV2 con Dropout 0,5 mantuvo la misma exactitud que ResNet-18 con aproximadamente **80 % menos parámetros y 52 % menos latencia mediana**. Medimos en CPU con cuatro hilos, precisión FP32 y lote de una imagen. Cada modelo recibió las mismas entradas preprocesadas y se midió después de 20 pasadas de calentamiento, con 100 mediciones por modelo. [Protocolo y mediciones individuales](results/issue6/README.md)
+
+Los 6,716 ms/imagen corresponden a la medición adicional de MobileNetV2 sin Dropout reportada en la presentación. Los archivos originales de la issue #6 contienen las mediciones de MobileNetV2 con Dropout 0,5 y ResNet-18.
 
 [Figuras de la arquitectura y la comparación en CPU](docs/figures/README.md)
 
@@ -87,6 +90,18 @@ python scripts/benchmark_models.py \
 ```
 
 `--issue5-results` vincula la latencia con la exactitud de los mismos checkpoints. La salida incluye los tiempos individuales, el resumen y la configuración de la medición. Para repetir el benchmark con el registro publicado en el repositorio, usa las corridas originales de la sección de entrenamiento y ejecuta `python scripts/benchmark_models.py --output runs/issue6-replica`.
+
+Para medir MobileNetV2 sin Dropout por separado con el mismo protocolo, ejecuta:
+
+```bash
+python scripts/benchmark_models.py \
+  --only-without-dropout \
+  --mobilenet-run "$mobilenet_run" \
+  --issue5-results "$replica_dir/evaluacion" \
+  --output "$replica_dir/benchmark-sin-dropout"
+```
+
+La columna `median_ms_per_image` de `benchmark-sin-dropout/summary.csv` contiene la mediana. La latencia puede variar entre ejecuciones y equipos.
 
 ## Referencias
 
